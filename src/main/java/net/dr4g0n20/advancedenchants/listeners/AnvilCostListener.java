@@ -7,7 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.AnvilPrepareEvent;
+import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -24,7 +24,7 @@ public final class AnvilCostListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void onAnvilPrepare(AnvilPrepareEvent event) {
+    public void onAnvilPrepare(PrepareAnvilEvent event) {
         if (!plugin.getConfig().getBoolean("anvil.enabled", true)) {
             return;
         }
