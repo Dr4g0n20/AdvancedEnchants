@@ -1,6 +1,7 @@
 general:
   debug: false
   max-enchantments: 10
+  custom-enchantments-disabled: false
 
 combat-logging:
   enabled: true
