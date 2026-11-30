@@ -5,6 +5,8 @@ import net.dr4g0n20.advancedenchants.guidebook.GuidebookService;
 import net.dr4g0n20.advancedenchants.guidebook.GuidebookListener;
 import org.bukkit.entity.Player;
 import net.dr4g0n20.advancedenchants.enchantments.EnchantmentApplicator;
+import net.dr4g0n20.advancedenchants.enchantments.ItemEnchantmentStorage;
+import net.dr4g0n20.advancedenchants.listeners.GlobalEnchantmentDisableListener;
 import net.dr4g0n20.advancedenchants.enchantments.EnchantmentActivationService;
 import net.dr4g0n20.advancedenchants.enchantments.EnchantmentCooldownManager;
 import net.dr4g0n20.advancedenchants.enchantments.PassiveEnchantmentTask;
@@ -56,11 +58,13 @@ public final class AdvancedEnchantsPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        ItemEnchantmentStorage.setGloballyDisabled(getConfig().getBoolean("general.custom-enchantments-disabled", false));
         initialiseEnchantmentServices();
         registerCommands();
         Bukkit.getPluginManager().registerEvents(
                 new EnchantmentTriggerListener(activationService), this);
         Bukkit.getPluginManager().registerEvents(new EnchantingTableListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new GlobalEnchantmentDisableListener(this), this);
         Bukkit.getPluginManager().registerEvents(new GuidebookListener(this), this);
         Bukkit.getPluginManager().registerEvents(new CombatLoggingListener(this), this);
         Bukkit.getPluginManager().registerEvents(new AuraListener(), this);
@@ -230,8 +234,22 @@ public final class AdvancedEnchantsPlugin extends JavaPlugin {
         return enchantmentApplicator;
     }
 
+    public void disableAllCustomEnchantments() {
+        getConfig().set("general.custom-enchantments-disabled", true);
+        saveConfig();
+        ItemEnchantmentStorage.setGloballyDisabled(true);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            GlobalEnchantmentDisableListener.removeCustomEnchantments(player);
+        }
+    }
+
+    public boolean areCustomEnchantmentsDisabled() {
+        return getConfig().getBoolean("general.custom-enchantments-disabled", false);
+    }
+
     public void reloadPluginConfiguration() {
         reloadConfig();
+        ItemEnchantmentStorage.setGloballyDisabled(areCustomEnchantmentsDisabled());
         initialiseEnchantmentServices();
     }
 }
