@@ -21,10 +21,20 @@ public final class ItemEnchantmentStorage {
     private static final String EMPTY_ORIGINAL = "-";
     private static final String HIDDEN_MARKER = "\u2063\u2063";
     private static final char VS_BASE = '\uFE00';
+    private static volatile boolean globallyDisabled;
 
     private ItemEnchantmentStorage() {}
 
+    public static void setGloballyDisabled(boolean disabled) {
+        globallyDisabled = disabled;
+    }
+
+    public static boolean isGloballyDisabled() {
+        return globallyDisabled;
+    }
+
     public static List<StoredEnchantment> getEnchantments(ItemStack item) {
+        if (globallyDisabled) return Collections.emptyList();
         ItemMeta meta = getMeta(item);
         if (meta == null) return Collections.emptyList();
         return Collections.unmodifiableList(readData(meta).enchantments);
@@ -44,7 +54,7 @@ public final class ItemEnchantmentStorage {
     }
 
     public static boolean setEnchantment(ItemStack item, String enchantmentId, int level) {
-        if (item == null || item.getType() == Material.AIR || enchantmentId == null
+        if (globallyDisabled || item == null || item.getType() == Material.AIR || enchantmentId == null
                 || enchantmentId.trim().isEmpty() || level < 1) return false;
         ItemMeta meta = getMeta(item);
         if (meta == null) return false;
