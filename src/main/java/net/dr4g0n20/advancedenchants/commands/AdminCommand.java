@@ -26,6 +26,22 @@ public final class AdminCommand implements CommandExecutor {
             return true;
         }
 
+        if (args.length == 1 && args[0].equalsIgnoreCase("disableall")) {
+            if (!sender.hasPermission("advancedenchants.admin")) {
+                sender.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
+                return true;
+            }
+            if (plugin.areCustomEnchantmentsDisabled()) {
+                sender.sendMessage(ChatColor.YELLOW + "Custom enchantments are already disabled.");
+                return true;
+            }
+            plugin.disableAllCustomEnchantments();
+            sender.sendMessage(ChatColor.GREEN
+                    + "All custom enchantments have been disabled and removed from online players. "
+                    + "Offline players' gear will be cleared when they next join.");
+            return true;
+        }
+
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission("advancedenchants.admin")) {
                 sender.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
@@ -40,6 +56,7 @@ public final class AdminCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.GRAY + "/ae guidebook");
         if (sender.hasPermission("advancedenchants.admin")) {
             sender.sendMessage(ChatColor.GRAY + "/ae reload");
+            sender.sendMessage(ChatColor.GRAY + "/ae disableall");
         }
         return true;
     }
