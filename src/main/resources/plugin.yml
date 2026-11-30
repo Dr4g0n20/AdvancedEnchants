@@ -6,7 +6,7 @@ author: Dr4g0n20
 commands:
   ae:
     description: AdvancedEnchants administration command
-    usage: /ae <guidebook|reload>
+    usage: /ae <guidebook|reload|disableall>
 permissions:
   advancedenchants.admin:
     description: Allows administration of AdvancedEnchants
