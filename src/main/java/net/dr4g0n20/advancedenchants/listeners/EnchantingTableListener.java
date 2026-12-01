@@ -15,12 +15,12 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Supplements vanilla enchanting-table results so every result has at least
- * two enchantments in total. The highest enchanting-table option can
- * occasionally produce four total enchantments.
+ * Supplements table results with custom enchantments, makes Mending available,
+ * and gives enchanted books a larger set of mostly high-level vanilla enchants.
  */
 public final class EnchantingTableListener implements Listener {
 
@@ -40,14 +40,28 @@ public final class EnchantingTableListener implements Listener {
         }
 
         ItemStack item = event.getItem();
-        if (item == null || item.getType() == Material.AIR
-                || item.getType() == Material.BOOK
-                || item.getType() == Material.ENCHANTED_BOOK) {
+        if (item == null || item.getType() == Material.AIR) {
             return;
         }
 
+        Map<Enchantment, Integer> additions = event.getEnchantsToAdd();
+
+        if (item.getType() == Material.BOOK || item.getType() == Material.ENCHANTED_BOOK) {
+            populateEnchantedBook(additions);
+            return;
+        }
+
+        // Mending is treasure-only in vanilla. Add it to eligible gear occasionally.
+        double gearMendingChance = clampChance(plugin.getConfig().getDouble(
+                "acquisition.enchanting-table.mending-gear-chance", 15.0D));
+        if (!additions.containsKey(Enchantment.MENDING)
+                && Enchantment.MENDING.canEnchantItem(item)
+                && rollChance(gearMendingChance)) {
+            additions.put(Enchantment.MENDING, 1);
+        }
+
         int vanillaCount = item.getEnchantments().size();
-        for (Enchantment added : event.getEnchantsToAdd().keySet()) {
+        for (Enchantment added : additions.keySet()) {
             if (!item.getEnchantments().containsKey(added)) {
                 vanillaCount++;
             }
@@ -64,12 +78,10 @@ public final class EnchantingTableListener implements Listener {
         int maximumOptionCost = plugin.getConfig().getInt(
                 "acquisition.enchanting-table.maximum-option-cost", 3);
         boolean isMaximumOption = event.getExpLevelCost() >= maximumOptionCost;
-        double fourChance = plugin.getConfig().getDouble(
-                "acquisition.enchanting-table.four-enchantment-chance", 35.0D);
-        fourChance = Math.max(0.0D, Math.min(100.0D, fourChance));
+        double fourChance = clampChance(plugin.getConfig().getDouble(
+                "acquisition.enchanting-table.four-enchantment-chance", 35.0D));
 
-        if (isMaximumOption
-                && ThreadLocalRandom.current().nextDouble(100.0D) < fourChance) {
+        if (isMaximumOption && rollChance(fourChance)) {
             targetCount = Math.max(targetCount, fourEnchantments);
         }
 
@@ -105,6 +117,60 @@ public final class EnchantingTableListener implements Listener {
                                 + " " + toRoman(level));
             }
         }
+    }
+
+    /**
+     * Enchanted books can hold mutually incompatible enchantments. Fill them
+     * to at least the configured count, choosing mostly maximum-level rolls.
+     */
+    private void populateEnchantedBook(Map<Enchantment, Integer> additions) {
+        double mendingChance = clampChance(plugin.getConfig().getDouble(
+                "acquisition.enchanting-table.mending-book-chance", 5.0D));
+        if (!additions.containsKey(Enchantment.MENDING) && rollChance(mendingChance)) {
+            additions.put(Enchantment.MENDING, 1);
+        }
+
+        // Existing vanilla rolls on the book are also upgraded to high levels.
+        for (Map.Entry<Enchantment, Integer> entry
+                : new ArrayList<Map.Entry<Enchantment, Integer>>(additions.entrySet())) {
+            additions.put(entry.getKey(), rollHighLevel(entry.getKey()));
+        }
+
+        int minimum = Math.max(4, plugin.getConfig().getInt(
+                "acquisition.enchanting-table.book-minimum-enchantments", 4));
+        List<Enchantment> candidates = new ArrayList<Enchantment>();
+        for (Enchantment enchantment : Enchantment.values()) {
+            if (enchantment != Enchantment.MENDING && !additions.containsKey(enchantment)) {
+                candidates.add(enchantment);
+            }
+        }
+
+        while (additions.size() < minimum && !candidates.isEmpty()) {
+            int index = ThreadLocalRandom.current().nextInt(candidates.size());
+            Enchantment selected = candidates.remove(index);
+            additions.put(selected, rollHighLevel(selected));
+        }
+    }
+
+    private int rollHighLevel(Enchantment enchantment) {
+        int maximum = Math.max(1, enchantment.getMaxLevel());
+        if (maximum == 1) {
+            return 1;
+        }
+        double highLevelChance = clampChance(plugin.getConfig().getDouble(
+                "acquisition.enchanting-table.book-high-level-chance", 75.0D));
+        if (rollChance(highLevelChance)) {
+            return maximum;
+        }
+        return Math.max(1, maximum - 1);
+    }
+
+    private boolean rollChance(double chance) {
+        return ThreadLocalRandom.current().nextDouble(100.0D) < chance;
+    }
+
+    private double clampChance(double chance) {
+        return Math.max(0.0D, Math.min(100.0D, chance));
     }
 
     private List<EnchantmentDefinition> getEligibleEnchantments(ItemStack item) {
@@ -186,8 +252,6 @@ public final class EnchantingTableListener implements Listener {
 
     private int getLevelForEnchantingCost(int cost, int maximumLevel) {
         // Bukkit 1.12 reports the selected table option as a cost of 1, 2, or 3.
-        // Use the option tier rather than treating this value as the player's
-        // full XP level.
         int availableLevel = cost >= 3 ? maximumLevel : (cost == 2
                 ? Math.max(1, (maximumLevel + 1) / 2) : 1);
         return Math.max(1, Math.min(maximumLevel, availableLevel));
