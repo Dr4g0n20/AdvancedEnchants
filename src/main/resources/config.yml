@@ -24,8 +24,8 @@ enchantments:
 
 
 # Custom enchantment acquisition.
-# Every successful table result is supplemented to at least 2 total enchantments.
-# The highest table option can instead target 4 total enchantments.
+# Gear receives at least 2 total enchantments; the highest table option can
+# sometimes target 4. Enchanted books receive at least 4 vanilla enchantments.
 acquisition:
   enchanting-table:
     enabled: true
@@ -33,3 +33,11 @@ acquisition:
     maximum-option-cost: 3
     four-enchantment-target: 4
     four-enchantment-chance: 35.0
+
+    # Mending is added separately because vanilla treats it as treasure-only.
+    mending-book-chance: 5.0
+    mending-gear-chance: 15.0
+
+    # Enchanted books have at least this many enchantments, mostly at max level.
+    book-minimum-enchantments: 4
+    book-high-level-chance: 75.0
