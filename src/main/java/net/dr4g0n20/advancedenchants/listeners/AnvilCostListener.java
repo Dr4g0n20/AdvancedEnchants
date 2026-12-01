@@ -46,11 +46,7 @@ public final class AnvilCostListener implements Listener {
             totalLevels += enchantment.getLevel();
         }
 
-        int cost = totalLevels / 3;
-        event.getInventory().setRepairCost(cost);
-
-        int configuredMaximum = Math.max(1,
-                plugin.getConfig().getInt("anvil.maximum-cost", 10000));
-        event.getInventory().setMaximumRepairCost(configuredMaximum);
+        // Spigot 1.12.2 exposes setRepairCost but not setMaximumRepairCost.
+        event.getInventory().setRepairCost(totalLevels / 3);
     }
 }
