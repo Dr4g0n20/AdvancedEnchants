@@ -51,6 +51,15 @@ public final class EnchantingTableListener implements Listener {
             return;
         }
 
+        // Raise each vanilla roll to the top two levels available at this
+        // table option, without exceeding the option's level cap.
+        for (Map.Entry<Enchantment, Integer> entry
+                : new ArrayList<Map.Entry<Enchantment, Integer>>(additions.entrySet())) {
+            int available = getLevelForEnchantingCost(
+                    event.getExpLevelCost(), entry.getKey().getMaxLevel());
+            additions.put(entry.getKey(), rollTopAvailableLevel(available));
+        }
+
         // Mending is treasure-only in vanilla. Add it to eligible gear occasionally.
         double gearMendingChance = clampChance(plugin.getConfig().getDouble(
                 "acquisition.enchanting-table.mending-gear-chance", 15.0D));
