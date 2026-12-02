@@ -60,6 +60,15 @@ public final class EnchantingTableListener implements Listener {
             additions.put(entry.getKey(), rollTopAvailableLevel(available));
         }
 
+        // Vanilla 1.12 does not offer Sharpness on axes at the enchanting table.
+        // Add it as a natural table roll for axes, using the selected option's level cap.
+        if (isAxe(item.getType()) && !additions.containsKey(Enchantment.DAMAGE_ALL)
+                && rollChance(20.0D)) {
+            int available = getLevelForEnchantingCost(
+                    event.getExpLevelCost(), Enchantment.DAMAGE_ALL.getMaxLevel());
+            additions.put(Enchantment.DAMAGE_ALL, rollTopAvailableLevel(available));
+        }
+
         // Mending is treasure-only in vanilla. Add it to eligible gear occasionally.
         double gearMendingChance = clampChance(plugin.getConfig().getDouble(
                 "acquisition.enchanting-table.mending-gear-chance", 15.0D));
@@ -257,6 +266,14 @@ public final class EnchantingTableListener implements Listener {
             default:
                 return 1.0D;
         }
+    }
+
+    private boolean isAxe(Material material) {
+        return material == Material.WOODEN_AXE
+                || material == Material.STONE_AXE
+                || material == Material.IRON_AXE
+                || material == Material.GOLDEN_AXE
+                || material == Material.DIAMOND_AXE;
     }
 
     private int getLevelForEnchantingCost(int cost, int maximumLevel) {
