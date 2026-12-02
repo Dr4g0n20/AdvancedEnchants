@@ -47,7 +47,7 @@ public final class EnchantingTableListener implements Listener {
         Map<Enchantment, Integer> additions = event.getEnchantsToAdd();
 
         if (item.getType() == Material.BOOK || item.getType() == Material.ENCHANTED_BOOK) {
-            populateEnchantedBook(additions);
+            populateEnchantedBook(additions, event.getExpLevelCost());
             return;
         }
 
@@ -67,8 +67,8 @@ public final class EnchantingTableListener implements Listener {
             }
         }
         int customCount = ItemEnchantmentStorage.getEnchantments(item).size();
-        int minimumTotal = Math.max(1, plugin.getConfig().getInt(
-                "acquisition.enchanting-table.minimum-total-enchantments", 2));
+        int minimumTotal = Math.max(3, plugin.getConfig().getInt(
+                "acquisition.enchanting-table.minimum-total-enchantments", 3));
         int targetCount = Math.max(minimumTotal, vanillaCount + customCount);
 
         int fourEnchantments = plugin.getConfig().getInt(
@@ -101,8 +101,8 @@ public final class EnchantingTableListener implements Listener {
                 break;
             }
 
-            int level = getLevelForEnchantingCost(
-                    event.getExpLevelCost(), selected.getMaximumLevel());
+            int level = rollTopAvailableLevel(
+                    getLevelForEnchantingCost(event.getExpLevelCost(), selected.getMaximumLevel()));
             EnchantmentApplyResult result = plugin.getEnchantmentApplicator()
                     .apply(item, selected.getId(), level);
 
@@ -123,21 +123,24 @@ public final class EnchantingTableListener implements Listener {
      * Enchanted books can hold mutually incompatible enchantments. Fill them
      * to at least the configured count, choosing mostly maximum-level rolls.
      */
-    private void populateEnchantedBook(Map<Enchantment, Integer> additions) {
+    private void populateEnchantedBook(Map<Enchantment, Integer> additions, int currentEnchantingCost) {
         double mendingChance = clampChance(plugin.getConfig().getDouble(
                 "acquisition.enchanting-table.mending-book-chance", 5.0D));
         if (!additions.containsKey(Enchantment.MENDING) && rollChance(mendingChance)) {
             additions.put(Enchantment.MENDING, 1);
         }
 
-        // Existing vanilla rolls on the book are also upgraded to high levels.
+        // Keep levels within what this table option can offer, then choose
+        // its highest or second-highest available level.
         for (Map.Entry<Enchantment, Integer> entry
                 : new ArrayList<Map.Entry<Enchantment, Integer>>(additions.entrySet())) {
-            additions.put(entry.getKey(), rollHighLevel(entry.getKey()));
+            int available = getLevelForEnchantingCost(
+                    currentEnchantingCost, entry.getKey().getMaxLevel());
+            additions.put(entry.getKey(), rollTopAvailableLevel(available));
         }
 
-        int minimum = Math.max(4, plugin.getConfig().getInt(
-                "acquisition.enchanting-table.book-minimum-enchantments", 4));
+        int minimum = Math.max(3, plugin.getConfig().getInt(
+                "acquisition.enchanting-table.book-minimum-enchantments", 3));
         List<Enchantment> candidates = new ArrayList<Enchantment>();
         for (Enchantment enchantment : Enchantment.values()) {
             if (enchantment != Enchantment.MENDING && !additions.containsKey(enchantment)) {
@@ -148,21 +151,18 @@ public final class EnchantingTableListener implements Listener {
         while (additions.size() < minimum && !candidates.isEmpty()) {
             int index = ThreadLocalRandom.current().nextInt(candidates.size());
             Enchantment selected = candidates.remove(index);
-            additions.put(selected, rollHighLevel(selected));
+            int available = getLevelForEnchantingCost(
+                    currentEnchantingCost, selected.getMaxLevel());
+            additions.put(selected, rollTopAvailableLevel(available));
         }
     }
 
-    private int rollHighLevel(Enchantment enchantment) {
-        int maximum = Math.max(1, enchantment.getMaxLevel());
-        if (maximum == 1) {
-            return 1;
+    private int rollTopAvailableLevel(int highestAvailable) {
+        int highest = Math.max(1, highestAvailable);
+        if (highest == 1 || ThreadLocalRandom.current().nextBoolean()) {
+            return highest;
         }
-        double highLevelChance = clampChance(plugin.getConfig().getDouble(
-                "acquisition.enchanting-table.book-high-level-chance", 75.0D));
-        if (rollChance(highLevelChance)) {
-            return maximum;
-        }
-        return Math.max(1, maximum - 1);
+        return highest - 1;
     }
 
     private boolean rollChance(double chance) {
