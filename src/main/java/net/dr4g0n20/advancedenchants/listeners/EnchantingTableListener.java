@@ -269,10 +269,10 @@ public final class EnchantingTableListener implements Listener {
     }
 
     private boolean isAxe(Material material) {
-        return material == Material.WOODEN_AXE
+        return material == Material.WOOD_AXE
                 || material == Material.STONE_AXE
                 || material == Material.IRON_AXE
-                || material == Material.GOLDEN_AXE
+                || material == Material.GOLD_AXE
                 || material == Material.DIAMOND_AXE;
     }
 
