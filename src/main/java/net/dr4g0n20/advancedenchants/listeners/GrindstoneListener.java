@@ -185,27 +185,27 @@ public final class GrindstoneListener implements Listener {
         if (isEmpty(first) && isEmpty(second)) return null;
         if (!isEmpty(first) && !isEmpty(second) && first.getType() != second.getType()) return null;
 
+        boolean combining = !isEmpty(first) && !isEmpty(second);
         ItemStack result = (!isEmpty(first) ? first : second).clone();
         int xp = stripNonCurseEnchantments(result);
+        boolean repaired = false;
 
-        if (!isEmpty(first) && !isEmpty(second)) {
+        if (combining) {
             int maximumDurability = result.getType().getMaxDurability();
             if (maximumDurability > 0) {
                 int firstDamage = first.getDurability();
                 int secondDamage = second.getDurability();
-                int repaired = Math.max(0, firstDamage + secondDamage
+                int newDamage = Math.max(0, firstDamage + secondDamage
                         - Math.max(1, (int) Math.floor(maximumDurability * 0.05D)));
-                result.setDurability((short) Math.min(maximumDurability, repaired));
+                result.setDurability((short) Math.min(maximumDurability, newDamage));
+                repaired = newDamage < firstDamage;
             }
             xp += stripNonCurseEnchantments(second.clone());
             copyCurses(first, result);
             copyCurses(second, result);
         }
 
-        if (xp == 0 && (isEmpty(second) || result.getType().getMaxDurability() == 0
-                || result.getDurability() >= first.getDurability())) {
-            return null;
-        }
+        if (xp == 0 && !repaired) return null;
         return new GrindstoneResult(result, xp);
     }
 
