@@ -54,7 +54,7 @@ public final class GrindstoneListener implements Listener {
         Bukkit.addRecipe(new ShapedRecipe(key, result)
                 .shape("SAS", "P P")
                 .setIngredient('S', Material.STICK)
-                .setIngredient('A', Material.STONE_SLAB)
+                .setIngredient('A', Material.STEP)
                 .setIngredient('P', Material.WOOD));
     }
 
