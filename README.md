@@ -13,6 +13,7 @@ A configurable custom-enchantment plugin for Minecraft 1.12.2.
 
 - Category-based YAML catalogue for armour, weapons, tools, fishing, farming, and utility enchantments.
 - Custom enchantment storage, compatibility checks, configured conflicts, and a configurable item enchantment limit.
+- Craftable grindstones for 1.12.2, using the anvil texture and anvil-style interface. Only anvils crafted with the grindstone recipe are registered as grindstones; ordinary anvils retain their normal behaviour. Grindstones remove vanilla and AdvancedEnchants enchantments, preserve curses, combine matching damaged items, and award experience for removed enchantment levels.
 - Activation pipeline with per-enchantment chance and cooldown handling.
 - Written guidebook available through `/ae guidebook`.
 - Combat-logging tag: disconnecting while tagged drops carried inventory, armour, and offhand items, then kills the player.
@@ -30,6 +31,10 @@ A configurable custom-enchantment plugin for Minecraft 1.12.2.
 - Auto Reel uses reflective access to the 1.12.2 fishing-hook retraction method; compatibility with server forks must be verified in a live test.
 - Bait grants bonus fishing experience rather than changing bite probability.
 - Passive effects are refreshed while the relevant enchanted equipment is worn or held.
+
+## Grindstone compatibility notes
+
+Minecraft 1.12.2 has no native grindstone block or menu. AdvancedEnchants therefore uses a specially marked anvil block and the legacy anvil-style three-slot interface. The custom block is tracked across restarts; breaking it drops the grindstone item again. Experience returned is a simple level-based approximation of the later vanilla grindstone calculation.
 
 ## Vanilla+ compatibility notes
 
