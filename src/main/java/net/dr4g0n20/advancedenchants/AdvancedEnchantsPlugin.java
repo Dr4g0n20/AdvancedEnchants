@@ -8,6 +8,7 @@ import net.dr4g0n20.advancedenchants.enchantments.EnchantmentApplicator;
 import net.dr4g0n20.advancedenchants.enchantments.ItemEnchantmentStorage;
 import net.dr4g0n20.advancedenchants.listeners.GlobalEnchantmentDisableListener;
 import net.dr4g0n20.advancedenchants.listeners.AnvilCostListener;
+import net.dr4g0n20.advancedenchants.listeners.GrindstoneListener;
 import net.dr4g0n20.advancedenchants.enchantments.EnchantmentActivationService;
 import net.dr4g0n20.advancedenchants.enchantments.EnchantmentCooldownManager;
 import net.dr4g0n20.advancedenchants.enchantments.PassiveEnchantmentTask;
@@ -67,6 +68,7 @@ public final class AdvancedEnchantsPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new EnchantingTableListener(this), this);
         Bukkit.getPluginManager().registerEvents(new GlobalEnchantmentDisableListener(this), this);
         Bukkit.getPluginManager().registerEvents(new AnvilCostListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new GrindstoneListener(this), this);
         Bukkit.getPluginManager().registerEvents(new GuidebookListener(this), this);
         Bukkit.getPluginManager().registerEvents(new CombatLoggingListener(this), this);
         Bukkit.getPluginManager().registerEvents(new AuraListener(), this);
