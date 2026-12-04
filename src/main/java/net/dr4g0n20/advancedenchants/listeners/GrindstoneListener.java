@@ -22,6 +22,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -211,11 +213,25 @@ public final class GrindstoneListener implements Listener {
 
     private int stripNonCurseEnchantments(ItemStack item) {
         int levels = 0;
-        for (Map.Entry<Enchantment, Integer> entry
-                : new ArrayList<Map.Entry<Enchantment, Integer>>(item.getEnchantments().entrySet())) {
-            if (!isCurse(entry.getKey())) {
-                levels += entry.getValue();
-                item.removeEnchantment(entry.getKey());
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof EnchantmentStorageMeta) {
+            EnchantmentStorageMeta book = (EnchantmentStorageMeta) meta;
+            for (Map.Entry<Enchantment, Integer> entry
+                    : new ArrayList<Map.Entry<Enchantment, Integer>>(
+                            book.getStoredEnchants().entrySet())) {
+                if (!isCurse(entry.getKey())) {
+                    levels += entry.getValue();
+                    book.removeStoredEnchant(entry.getKey());
+                }
+            }
+            item.setItemMeta(book);
+        } else {
+            for (Map.Entry<Enchantment, Integer> entry
+                    : new ArrayList<Map.Entry<Enchantment, Integer>>(item.getEnchantments().entrySet())) {
+                if (!isCurse(entry.getKey())) {
+                    levels += entry.getValue();
+                    item.removeEnchantment(entry.getKey());
+                }
             }
         }
         for (StoredEnchantment enchantment : ItemEnchantmentStorage.getEnchantments(item)) {
@@ -226,6 +242,22 @@ public final class GrindstoneListener implements Listener {
     }
 
     private void copyCurses(ItemStack source, ItemStack target) {
+        ItemMeta sourceMeta = source.getItemMeta();
+        if (sourceMeta instanceof EnchantmentStorageMeta) {
+            EnchantmentStorageMeta sourceBook = (EnchantmentStorageMeta) sourceMeta;
+            ItemMeta targetMeta = target.getItemMeta();
+            if (targetMeta instanceof EnchantmentStorageMeta) {
+                EnchantmentStorageMeta targetBook = (EnchantmentStorageMeta) targetMeta;
+                for (Enchantment curse : CURSES) {
+                    if (sourceBook.hasStoredEnchant(curse)) {
+                        targetBook.addStoredEnchant(curse,
+                                sourceBook.getStoredEnchantLevel(curse), true);
+                    }
+                }
+                target.setItemMeta(targetBook);
+            }
+            return;
+        }
         for (Enchantment curse : CURSES) {
             if (source.containsEnchantment(curse)) {
                 target.addUnsafeEnchantment(curse, source.getEnchantmentLevel(curse));
