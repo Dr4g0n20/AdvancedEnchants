@@ -1,0 +1,35 @@
+name: Publish direct JAR test release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Unique release tag (for example, safe-browsing-test-1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Build plugin
+        run: mvn --batch-mode clean package
+      - name: Publish the JAR as a direct release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: |
+          gh release create "$TAG_NAME" target/*.jar \
+            --title "AdvancedEnchants direct JAR test" \
+            --notes "Direct JAR download for Chrome Safe Browsing diagnosis. Built from the repository's main branch."
