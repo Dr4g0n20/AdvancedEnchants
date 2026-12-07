@@ -22,22 +22,10 @@ feedback:
 enchantments:
   load-vanilla-plus: true
 
-
-# Custom enchantment acquisition.
-# Gear receives at least 2 total enchantments; the highest table option can
-# sometimes target 4. Enchanted books receive at least 4 vanilla enchantments.
+# Enchanting-table results remain vanilla. Custom enchantments are not offered
+# here. Only the level-30 option receives these rare additional bonuses.
 acquisition:
   enchanting-table:
     enabled: true
-    minimum-total-enchantments: 2
-    maximum-option-cost: 3
-    four-enchantment-target: 4
-    four-enchantment-chance: 35.0
-
-    # Mending is added separately because vanilla treats it as treasure-only.
-    mending-book-chance: 5.0
-    mending-gear-chance: 15.0
-
-    # Enchanted books have at least this many enchantments, mostly at max level.
-    book-minimum-enchantments: 4
-    book-high-level-chance: 75.0
+    mending-chance: 2.0
+    maximum-level-chance: 5.0
