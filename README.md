@@ -16,6 +16,7 @@ A configurable custom-enchantment plugin for Minecraft 1.12.2.
 - Craftable grindstones for 1.12.2, using the anvil texture and anvil-style interface. Only anvils crafted with the grindstone recipe are registered as grindstones; ordinary anvils retain their normal behaviour. Grindstones remove vanilla and AdvancedEnchants enchantments, preserve curses, combine matching damaged items, and award experience for removed enchantment levels.
 - Activation pipeline with per-enchantment chance and cooldown handling.
 - Written guidebook available through `/ae guidebook`.
+- Enchanting-table modes can be switched at runtime with `/ae enchanting` (toggles) or selected with `/ae enchanting high|normal`. High mode is the default and restores multi-enchantment, mostly high-level results; normal mode keeps vanilla rolls with rare Mending and maximum-level bonuses.
 - Combat-logging tag: disconnecting while tagged drops carried inventory, armour, and offhand items, then kills the player.
 - Runtime effects implemented:
   - **Melee weapons:** Criticals, First Strike, Finishing, Blackout, Blaze Reaper, Cubism, Incinerate, Skullcrusher, Zombie Crusher, Starvation, Ravenous, Abrasion, Arctic Freeze, Ascend, Caffeinated, Carve, Charge, Curse of Harmlessness, Drain, Enderbane, Fuddle, Ninja, Postpone, Repel, Shura, and Thor.
