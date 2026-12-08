@@ -247,6 +247,20 @@ public final class AdvancedEnchantsPlugin extends JavaPlugin {
         }
     }
 
+    public boolean isHighEnchantingMode() {
+        return getConfig().getString("acquisition.enchanting-table.mode", "high")
+                .equalsIgnoreCase("high");
+    }
+
+    public void setEnchantingMode(String mode) {
+        if (!"high".equalsIgnoreCase(mode) && !"normal".equalsIgnoreCase(mode)) {
+            throw new IllegalArgumentException("Enchanting mode must be high or normal.");
+        }
+        getConfig().set("acquisition.enchanting-table.mode",
+                mode.toLowerCase(java.util.Locale.ENGLISH));
+        saveConfig();
+    }
+
     public boolean areCustomEnchantmentsDisabled() {
         return getConfig().getBoolean("general.custom-enchantments-disabled", false);
     }
