@@ -208,7 +208,10 @@ public final class EnchantingTableListener implements Listener {
                 "acquisition.enchanting-table.book-minimum-enchantments", 3));
         List<Enchantment> candidates = new ArrayList<Enchantment>();
         for (Enchantment enchantment : Enchantment.values()) {
-            if (enchantment != Enchantment.MENDING && !additions.containsKey(enchantment)) {
+            if (enchantment != Enchantment.MENDING
+                    && enchantment != Enchantment.BINDING_CURSE
+                    && enchantment != Enchantment.VANISHING_CURSE
+                    && !additions.containsKey(enchantment)) {
                 candidates.add(enchantment);
             }
         }
