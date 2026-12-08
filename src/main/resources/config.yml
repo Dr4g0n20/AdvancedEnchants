@@ -27,5 +27,8 @@ enchantments:
 acquisition:
   enchanting-table:
     enabled: true
+    # high restores the multi-enchantment, high-level table behaviour.
+    # normal keeps vanilla rolls with rare Mending and max-level bonuses.
+    mode: high
     mending-chance: 2.0
     maximum-level-chance: 5.0
