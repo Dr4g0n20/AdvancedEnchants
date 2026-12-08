@@ -135,6 +135,55 @@ public final class EnchantingTableListener implements Listener {
         }
     }
 
+
+    /**
+     * Normal mode preserves vanilla rolls, with only the configured rare
+     * Mending and maximum-level bonuses on the level-30 option.
+     */
+    private void applyNormalEnchanting(EnchantItemEvent event) {
+        Map<Enchantment, Integer> additions = event.getEnchantsToAdd();
+        additions.remove(Enchantment.BINDING_CURSE);
+        additions.remove(Enchantment.VANISHING_CURSE);
+
+        if (!plugin.getConfig().getBoolean("acquisition.enchanting-table.enabled", true)
+                || event.getExpLevelCost() < 3) {
+            return;
+        }
+
+        ItemStack item = event.getItem();
+        if (item == null || item.getType() == Material.AIR) {
+            return;
+        }
+
+        double mendingChance = clampChance(plugin.getConfig().getDouble(
+                "acquisition.enchanting-table.mending-chance", 2.0D));
+        if (!additions.containsKey(Enchantment.MENDING)
+                && (item.getType() == Material.BOOK
+                || Enchantment.MENDING.canEnchantItem(item))
+                && rollChance(mendingChance)) {
+            additions.put(Enchantment.MENDING, 1);
+        }
+
+        double maximumLevelChance = clampChance(plugin.getConfig().getDouble(
+                "acquisition.enchanting-table.maximum-level-chance", 5.0D));
+        if (rollChance(maximumLevelChance)) {
+            List<Enchantment> eligible = new ArrayList<Enchantment>();
+            for (Enchantment enchantment : additions.keySet()) {
+                if (enchantment != Enchantment.MENDING
+                        && enchantment != Enchantment.BINDING_CURSE
+                        && enchantment != Enchantment.VANISHING_CURSE
+                        && enchantment.getMaxLevel() > additions.get(enchantment)) {
+                    eligible.add(enchantment);
+                }
+            }
+            if (!eligible.isEmpty()) {
+                Enchantment selected = eligible.get(
+                        ThreadLocalRandom.current().nextInt(eligible.size()));
+                additions.put(selected, selected.getMaxLevel());
+            }
+        }
+    }
+
     /**
      * Enchanted books can hold mutually incompatible enchantments. Fill them
      * to at least the configured count, choosing mostly maximum-level rolls.
