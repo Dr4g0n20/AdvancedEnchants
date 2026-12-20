@@ -93,7 +93,8 @@ public final class CombatLoggingListener implements Listener {
     }
 
     private void dropCarriedItems(Player player, Location location) {
-        for (ItemStack item : player.getInventory().getContents()) {
+        // Storage contents exclude armour and the offhand, which are dropped separately below.
+        for (ItemStack item : player.getInventory().getStorageContents()) {
             drop(item, location);
         }
         for (ItemStack item : player.getInventory().getArmorContents()) {
